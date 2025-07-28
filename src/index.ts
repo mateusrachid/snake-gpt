@@ -6,7 +6,7 @@ import printGameState from "./snake/printGameState";
 import SnakeGame, { Direction } from "./snake/SnakeGame";
 import fs from "fs";
 
-const TRAIN = false;
+const TRAIN = true;
 
 const ai = new AI();
 const BOARD_SIZE = { width: 11, height: 11 };
@@ -14,8 +14,8 @@ const BOARD_SIZE = { width: 11, height: 11 };
 let episode = 0;
 let maxScore = 0;
 let averageScore = 1;
-let maxEpoch = 0;
-let averageEpoch = 0;
+let maxSteps = 0;
+let averageSteps = 0;
 const alpha = 0.00001; // smoothing factor for the average score
 function getScore(game: SnakeGame) {
   return game.getState().body.length - 2;
@@ -81,20 +81,20 @@ while (true) {
     // await sleep(500);
   }
 
-  maxEpoch = Math.max(maxEpoch, game.getState().epoch);
+  maxSteps = Math.max(maxSteps, game.getState().epoch);
   maxScore = Math.max(maxScore, previousScore);
   averageScore = (averageScore * 19 + previousScore) / 20;
   averageScore = alpha * previousScore + (1 - alpha) * averageScore;
-  averageEpoch = (averageEpoch * 19 + game.getState().epoch) / 20;
+  averageSteps = (averageSteps * 19 + game.getState().epoch) / 20;
   console.clear();
   console.log({
     averageScore: averageScore.toFixed(2),
     maxScore,
-    averageEpoch: averageEpoch.toFixed(1),
-    maxEpoch,
+    averageSteps: averageSteps.toFixed(1),
+    maxSteps,
     episode,
     previousScore,
-    epoch: game.getState().epoch,
+    steps: game.getState().epoch,
   });
   episode++;
   if (TRAIN) {
