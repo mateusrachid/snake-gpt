@@ -23,10 +23,10 @@ const INTERPOLATIONS = [
   },
   {
     start: 2,
-    end: 2,
+    end: 3,
   },
   {
-    start: 3,
+    start: 4,
     end: Infinity,
   },
 ];
@@ -194,6 +194,10 @@ export function gameStateToTokens(gameState: SnakeBoardState): Token[] {
     getTokenAtCoordinate(gameState, gameState.body[0]), // head token
     ...objectTokens, // body and food tokens
   ];
+}
+
+export function distance(a: Point, b: Point): number {
+  return Math.sqrt(Math.pow(a.x - b.x, 2) + Math.pow(a.y - b.y, 2));
 }
 
 export function test(gameState: SnakeBoardState) {

@@ -14,6 +14,7 @@ interface EpisodeStep {
   input: Token[]; // 26 tokens
   action: Action;
   reward: number; // e.g. 0, +1, -1
+  logits: number[];
 }
 
 interface EpisodePayload {
@@ -21,10 +22,15 @@ interface EpisodePayload {
   steps: EpisodeStep[];
 }
 
+interface Inference {
+  action: Action;
+  logits: number[];
+}
+
 export default class AI {
   private steps: EpisodeStep[] = [];
 
-  public async infer(input: Token[], sample = true): Promise<Action> {
+  public async infer(input: Token[], sample = true): Promise<Inference> {
     // return Math.floor(Math.random() * 4) as Action; // Placeholder for actual inference logic
     const res = await fetch("http://localhost:8000/act", {
       method: "POST",
@@ -37,22 +43,43 @@ export default class AI {
         logits: z.array(z.number()),
       })
       .parse(await res.json());
-    return data.action;
+    // console.log({
+    //   input,
+    //   sample,
+    //   result: data,
+    // });
+    return data;
   }
 
-  public addStep(input: Token[], action: Action, reward: number) {
-    this.steps.push({ input, action, reward });
+  public addStep(input: Token[], inference: Inference, reward: number) {
+    this.steps.push({ input, reward, ...inference });
   }
 
-  // eslint-disable-next-line @typescript-eslint/require-await
   public async train(): Promise<void> {
     // await sleep(100);
     // this.reset();
     // return;
     const payload: EpisodePayload = {
-      gamma: 0.9, // Discount factor for future rewards
+      gamma: 0.99,
       steps: this.steps,
     };
+    // if (this.steps.length > 15) {
+    //   console.clear();
+    //   console.log(
+    //     JSON.stringify(
+    //       {
+    //         ...payload,
+    //         steps: payload.steps.map((step) => ({
+    //           ...step,
+    //           input: `// ${step.input.length} tokens`,
+    //         })),
+    //       },
+    //       null,
+    //       2
+    //     )
+    //   );
+    //   process.exit(0);
+    // }
     await fetch("http://localhost:8000/train_episode", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
