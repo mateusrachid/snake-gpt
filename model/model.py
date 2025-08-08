@@ -20,7 +20,7 @@ CKPT_PATH    = "snake_policy.pt"
 # PPO hyper‑params
 CLIP_EPS   = 0.15
 VF_COEF    = 0.5
-ENT_COEF   = 0.03
+ENT_COEF   = 0.01
 EPOCHS     = 4
 BATCH_SIZE = 64
 LR         = 1e-4
